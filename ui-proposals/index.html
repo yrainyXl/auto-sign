@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoSign UI 提案</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #eef1f6;
+      color: #101828;
+    }
+    .page {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+    .header {
+      margin-bottom: 28px;
+    }
+    .header h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.15;
+    }
+    .header p {
+      margin: 0;
+      color: #475467;
+      font-size: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(320px, 1fr));
+      gap: 28px;
+      align-items: start;
+    }
+    .proposal {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .proposal-meta {
+      padding: 0 6px;
+    }
+    .proposal-meta .tag {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #dde4ff;
+      color: #3348a5;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      margin-bottom: 8px;
+    }
+    .proposal-meta h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+    .proposal-meta p {
+      margin: 0;
+      color: #667085;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .phone {
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+      border-radius: 36px;
+      padding: 12px;
+      background: #171717;
+      box-shadow: 0 30px 70px rgba(16, 24, 40, 0.24);
+    }
+    .screen {
+      min-height: 780px;
+      border-radius: 28px;
+      overflow: hidden;
+      position: relative;
+    }
+    .notch {
+      width: 132px;
+      height: 28px;
+      border-radius: 0 0 18px 18px;
+      background: #0f0f10;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+    }
+    .statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 14px 18px 8px;
+      position: relative;
+      z-index: 3;
+      font-weight: 700;
+    }
+    .status-icons {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .homebar {
+      width: 132px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.22);
+      margin: 14px auto 10px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .section-title h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .link-lite {
+      font-size: 13px;
+      color: inherit;
+      opacity: .72;
+    }
+    .task-card, .log-card, .pill, .action-button, .record-card { backdrop-filter: blur(12px); }
+
+    /* Style A: iOS calm glass */
+    .style-a .screen {
+      background: linear-gradient(180deg, #f8fbff 0%, #eef4ff 45%, #f8fbff 100%);
+      color: #162033;
+    }
+    .style-a .content { padding: 6px 18px 18px; }
+    .style-a .hero {
+      padding: 20px 18px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(255,255,255,.88), rgba(226,236,255,.76));
+      border: 1px solid rgba(255,255,255,.7);
+      box-shadow: 0 18px 40px rgba(85, 110, 180, 0.16);
+      margin-bottom: 18px;
+    }
+    .style-a .hero small { color: #6b7280; font-weight: 700; }
+    .style-a .hero h3 { margin: 8px 0 8px; font-size: 30px; line-height: 1.12; }
+    .style-a .hero p { margin: 0; color: #667085; line-height: 1.55; font-size: 14px; }
+    .style-a .hero-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .style-a .action-button.primary {
+      background: linear-gradient(135deg, #7c8cff, #5c6cff);
+      color: #fff;
+      box-shadow: 0 16px 24px rgba(92,108,255,.28);
+    }
+    .style-a .action-button.secondary {
+      background: rgba(255,255,255,.72);
+      color: #344054;
+      border: 1px solid rgba(202,213,228,.9);
+    }
+    .action-button {
+      border-radius: 18px;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      text-align: center;
+      flex: 1;
+    }
+    .style-a .pill-row { display: flex; gap: 10px; margin: 18px 0; }
+    .style-a .pill {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.76);
+      border: 1px solid rgba(220,226,238,.85);
+    }
+    .style-a .pill .label { color: #667085; font-size: 12px; }
+    .style-a .pill .value { margin-top: 4px; font-size: 20px; font-weight: 800; }
+    .style-a .task-card {
+      border-radius: 22px;
+      background: rgba(255,255,255,.84);
+      border: 1px solid rgba(224,229,238,.95);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(118, 134, 161, 0.12);
+    }
+    .style-a .task-top, .style-a .log-row { display: flex; justify-content: space-between; align-items: center; }
+    .style-a .task-name { font-size: 17px; font-weight: 800; }
+    .style-a .task-sub { margin-top: 4px; color: #667085; font-size: 13px; }
+    .style-a .state {
+      background: #e8fff1;
+      color: #107a43;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .style-a .meta-row {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+    }
+    .style-a .meta {
+      padding: 8px 10px; border-radius: 14px; background: #f4f7fc; color: #475467; font-size: 12px;
+    }
+    .style-a .record-card {
+      margin-top: 18px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(224,229,238,.95);
+      padding: 16px;
+    }
+    .style-a .log-card {
+      border-radius: 18px;
+      background: #f8fbff;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .style-a .log-title { font-weight: 700; font-size: 14px; }
+    .style-a .log-time { font-size: 12px; color: #667085; }
+    .style-a .bottom-nav {
+      display: flex; justify-content: space-around; padding: 10px 10px 6px; margin-top: 12px; color: #667085;
+    }
+    .style-a .bottom-nav .active { color: #4052d6; font-weight: 800; }
+
+    /* Style B: dark control room */
+    .style-b .screen {
+      background: radial-gradient(circle at top left, #24283f 0%, #10131c 45%, #090b10 100%);
+      color: #f8fafc;
+    }
+    .style-b .content { padding: 8px 18px 18px; }
+    .style-b .hero {
+      padding: 20px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(27,32,49,.95), rgba(16,18,28,.82));
+      border: 1px solid rgba(122, 130, 162, 0.18);
+      margin-bottom: 16px;
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.34);
+    }
+    .style-b .hero small { color: #98a2b3; text-transform: uppercase; letter-spacing: .08em; }
+    .style-b .hero h3 { margin: 10px 0 8px; font-size: 28px; line-height: 1.16; }
+    .style-b .hero p { margin: 0; color: #b6bfcc; line-height: 1.55; font-size: 14px; }
+    .style-b .quick-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 18px;
+    }
+    .style-b .quick {
+      border-radius: 18px; padding: 14px; background: rgba(20, 24, 36, .9); border: 1px solid rgba(111,118,150,.16);
+    }
+    .style-b .quick .num { font-size: 22px; font-weight: 900; margin-top: 6px; }
+    .style-b .quick .txt { color: #98a2b3; font-size: 12px; }
+    .style-b .section-title { color: #eef2f8; }
+    .style-b .task-card {
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(18,22,33,.98), rgba(12,15,23,.94));
+      border: 1px solid rgba(108, 117, 143, 0.18);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .style-b .task-name { font-size: 16px; font-weight: 800; }
+    .style-b .task-sub { margin-top: 4px; color: #98a2b3; font-size: 13px; }
+    .style-b .state {
+      color: #12b76a; font-size: 12px; font-weight: 800;
+      background: rgba(18,183,106,.13); padding: 7px 10px; border-radius: 999px;
+    }
+    .style-b .meta-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .style-b .meta {
+      border-radius: 999px; padding: 8px 10px; background: rgba(255,255,255,.06); color: #d0d5dd; font-size: 12px;
+    }
+    .style-b .primary-bar {
+      margin-top: 16px;
+      border-radius: 18px;
+      padding: 15px 16px;
+      background: linear-gradient(135deg, #7f56d9, #4e5ee4);
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 18px 30px rgba(79,86,226,.28);
+    }
+    .style-b .record-card {
+      margin-top: 18px;
+      border-radius: 22px;
+      background: rgba(14,18,27,.92);
+      border: 1px solid rgba(108, 117, 143, 0.18);
+      padding: 16px;
+    }
+    .style-b .log-card {
+      border-radius: 16px;
+      background: rgba(255,255,255,.04);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .style-b .log-title { font-size: 14px; font-weight: 700; }
+    .style-b .log-time { color: #98a2b3; font-size: 12px; }
+    .style-b .tabs {
+      display: flex; gap: 10px; margin-top: 16px;
+    }
+    .style-b .tab {
+      flex: 1; text-align: center; padding: 11px 0; border-radius: 16px; background: rgba(255,255,255,.05); color: #98a2b3; font-weight: 700;
+    }
+    .style-b .tab.active { color: #fff; background: rgba(127,86,217,.18); }
+    .style-b .homebar { background: rgba(255,255,255,.22); }
+
+    /* Style C: minimal list productivity */
+    .style-c .screen {
+      background: #f7f7f4;
+      color: #121926;
+    }
+    .style-c .content { padding: 8px 18px 18px; }
+    .style-c .hero {
+      padding: 22px 18px 18px;
+      border-radius: 28px;
+      background: #fffdf8;
+      border: 1px solid #ebe6d9;
+      margin-bottom: 18px;
+      box-shadow: 0 16px 30px rgba(73, 61, 38, 0.08);
+    }
+    .style-c .hero small { color: #7a6f59; font-weight: 700; }
+    .style-c .hero h3 { margin: 8px 0; font-size: 29px; line-height: 1.16; }
+    .style-c .hero p { margin: 0; color: #685f50; line-height: 1.55; font-size: 14px; }
+    .style-c .mini-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .style-c .mini {
+      flex: 1; border-radius: 16px; padding: 13px 14px; text-align: center; font-weight: 800; font-size: 14px;
+    }
+    .style-c .mini.primary { background: #131313; color: #fff; }
+    .style-c .mini.secondary { background: #f4efe5; color: #463f33; }
+    .style-c .section-box {
+      border-radius: 24px; background: #fff; border: 1px solid #ebe6d9; padding: 16px; margin-bottom: 16px;
+    }
+    .style-c .top-filter { display: flex; gap: 8px; margin: 14px 0 18px; overflow: hidden; }
+    .style-c .filter { padding: 9px 12px; border-radius: 999px; background: #f4efe5; color: #6d6354; font-size: 12px; font-weight: 700; }
+    .style-c .filter.active { background: #121212; color: #fff; }
+    .style-c .task-card {
+      border-radius: 18px; background: #fcfbf8; border: 1px solid #eee8dd; padding: 15px; margin-bottom: 12px;
+    }
+    .style-c .task-top { display: flex; justify-content: space-between; align-items: center; }
+    .style-c .task-name { font-size: 17px; font-weight: 800; }
+    .style-c .task-sub { margin-top: 4px; color: #7a6f59; font-size: 13px; }
+    .style-c .state {
+      width: 14px; height: 14px; border-radius: 50%; background: #12b76a; box-shadow: 0 0 0 5px rgba(18,183,106,.12);
+    }
+    .style-c .meta-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .style-c .meta {
+      border-radius: 14px; background: #f4efe5; padding: 10px; font-size: 12px; color: #463f33; text-align: center;
+    }
+    .style-c .record-card {
+      border-radius: 24px; background: #fff; border: 1px solid #ebe6d9; padding: 16px;
+    }
+    .style-c .log-card {
+      display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0ebe1;
+    }
+    .style-c .log-card:last-child { border-bottom: 0; }
+    .style-c .log-title { font-size: 14px; font-weight: 700; }
+    .style-c .log-time { color: #7a6f59; font-size: 12px; }
+    .style-c .fab {
+      position: absolute; right: 18px; bottom: 44px; width: 58px; height: 58px; border-radius: 50%; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 34px; box-shadow: 0 16px 28px rgba(17,17,17,.22);
+    }
+    .style-c .homebar { background: rgba(17,17,17,.18); }
+
+    @media (max-width: 1180px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <h1>自动签到 App · 3 套 UI 风格提案</h1>
+      <p>都只保留最简单的 2 个功能：添加打开任务、查看任务执行记录。页面以手机 App 的形式展示，不走网页后台风。</p>
+    </div>
+
+    <div class="grid">
+      <section class="proposal">
+        <div class="proposal-meta">
+          <div class="tag">方案 A</div>
+          <h2>轻玻璃卡片风</h2>
+          <p>偏 iPhone / 轻拟态感觉，圆角更大，信息柔和，适合做“简单、舒服、看起来像成品应用”的方向。</p>
+        </div>
+        <div class="phone style-a">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="statusbar">
+              <span>9:41</span>
+              <div class="status-icons"><span>5G</span><span>88%</span></div>
+            </div>
+            <div class="content">
+              <div class="hero">
+                <small>AutoSign</small>
+                <h3>今天按计划自动打开 3 个任务</h3>
+                <p>主界面只突出两个动作：添加任务、看执行记录。录制和编辑从任务详情进入，不堆复杂入口。</p>
+                <div class="hero-actions">
+                  <div class="action-button primary">+ 添加任务</div>
+                  <div class="action-button secondary">查看记录</div>
+                </div>
+              </div>
+
+              <div class="pill-row">
+                <div class="pill"><div class="label">任务数</div><div class="value">3</div></div>
+                <div class="pill"><div class="label">今日执行</div><div class="value">7</div></div>
+                <div class="pill"><div class="label">成功率</div><div class="value">98%</div></div>
+              </div>
+
+              <div class="section-title"><h3>任务列表</h3><span class="link-lite">查看全部</span></div>
+
+              <div class="task-card">
+                <div class="task-top">
+                  <div>
+                    <div class="task-name">美团签到</div>
+                    <div class="task-sub">08:30 自动打开并执行</div>
+                  </div>
+                  <div class="state">启用</div>
+                </div>
+                <div class="meta-row">
+                  <div class="meta">工作日</div>
+                  <div class="meta">3 步操作</div>
+                  <div class="meta">上次成功</div>
+                </div>
+              </div>
+
+              <div class="task-card">
+                <div class="task-top">
+                  <div>
+                    <div class="task-name">京东农场</div>
+                    <div class="task-sub">12:10 自动打开并执行</div>
+                  </div>
+                  <div class="state">启用</div>
+                </div>
+                <div class="meta-row">
+                  <div class="meta">每天</div>
+                  <div class="meta">2 步操作</div>
+                  <div class="meta">待下次执行</div>
+                </div>
+              </div>
+
+              <div class="record-card">
+                <div class="section-title"><h3>最近执行记录</h3><span class="link-lite">更多</span></div>
+                <div class="log-card">
+                  <div>
+                    <div class="log-title">美团签到 · 执行成功</div>
+                    <div class="log-time">今天 08:31</div>
+                  </div>
+                  <div class="state">成功</div>
+                </div>
+                <div class="log-card">
+                  <div>
+                    <div class="log-title">京东农场 · 执行成功</div>
+                    <div class="log-time">昨天 12:10</div>
+                  </div>
+                  <div class="state">成功</div>
+                </div>
+              </div>
+
+              <div class="bottom-nav">
+                <div class="active">任务</div>
+                <div>记录</div>
+                <div>我的</div>
+              </div>
+              <div class="homebar"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="proposal">
+        <div class="proposal-meta">
+          <div class="tag">方案 B</div>
+          <h2>深色控制台风</h2>
+          <p>偏“自动化工具 / 控制中心”的感觉，更强调状态感和执行感。适合你后面想接 webhook / Hermes 控制的方向。</p>
+        </div>
+        <div class="phone style-b">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="statusbar">
+              <span>9:41</span>
+              <div class="status-icons"><span>5G</span><span>88%</span></div>
+            </div>
+            <div class="content">
+              <div class="hero">
+                <small>Control Mode</small>
+                <h3>自动任务控制中心</h3>
+                <p>页面更偏命令中心，用较少的装饰突出任务在线、执行结果、失败提醒和日志查看。</p>
+              </div>
+
+              <div class="quick-grid">
+                <div class="quick"><div class="txt">运行中任务</div><div class="num">03</div></div>
+                <div class="quick"><div class="txt">今日成功次数</div><div class="num">12</div></div>
+                <div class="quick"><div class="txt">失败告警</div><div class="num">01</div></div>
+                <div class="quick"><div class="txt">待查看日志</div><div class="num">04</div></div>
+              </div>
+
+              <div class="section-title"><h3>任务</h3><span class="link-lite">简化模式</span></div>
+
+              <div class="task-card">
+                <div class="task-top">
+                  <div>
+                    <div class="task-name">饿了么签到</div>
+                    <div class="task-sub">每日 09:00 · 打开后执行 4 步</div>
+                  </div>
+                  <div class="state">ONLINE</div>
+                </div>
+                <div class="meta-row">
+                  <div class="meta">自动打开</div>
+                  <div class="meta">最近成功</div>
+                  <div class="meta">记录 26 条</div>
+                </div>
+              </div>
+
+              <div class="task-card">
+                <div class="task-top">
+                  <div>
+                    <div class="task-name">淘宝农场</div>
+                    <div class="task-sub">每日 20:30 · 打开后执行 2 步</div>
+                  </div>
+                  <div class="state">ONLINE</div>
+                </div>
+                <div class="meta-row">
+                  <div class="meta">自动打开</div>
+                  <div class="meta">上次延迟</div>
+                  <div class="meta">记录 9 条</div>
+                </div>
+              </div>
+
+              <div class="primary-bar">+ 新建自动打开任务</div>
+
+              <div class="record-card">
+                <div class="section-title"><h3>执行日志</h3><span class="link-lite">全部记录</span></div>
+                <div class="log-card">
+                  <div>
+                    <div class="log-title">淘宝农场 · 执行成功</div>
+                    <div class="log-time">20:31 / 耗时 14 秒</div>
+                  </div>
+                  <div class="state">OK</div>
+                </div>
+                <div class="log-card">
+                  <div>
+                    <div class="log-title">饿了么签到 · 权限提醒</div>
+                    <div class="log-time">09:00 / 等待无障碍</div>
+                  </div>
+                  <div class="state" style="color:#f79009;background:rgba(247,144,9,.14)">WARN</div>
+                </div>
+              </div>
+
+              <div class="tabs">
+                <div class="tab active">任务</div>
+                <div class="tab">日志</div>
+                <div class="tab">状态</div>
+              </div>
+              <div class="homebar"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="proposal">
+        <div class="proposal-meta">
+          <div class="tag">方案 C</div>
+          <h2>极简清单效率风（收敛版）</h2>
+          <p>进一步收敛成“当前只维护 2 个任务”的使用场景：首页直接就是任务清单，底部固定任务 / 记录 / 设置，新增任务入口不抢内容。</p>
+        </div>
+        <div class="phone style-c">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="statusbar">
+              <span>9:41</span>
+              <div class="status-icons"><span>5G</span><span>88%</span></div>
+            </div>
+            <div class="content">
+              <div class="section-box" style="margin-top: 8px;">
+                <div class="section-title"><h3>全部任务</h3><span class="link-lite">2 个</span></div>
+
+                <div class="task-card">
+                  <div class="task-top">
+                    <div>
+                      <div class="task-name">支付宝签到</div>
+                      <div class="task-sub">每天 07:50 自动打开</div>
+                    </div>
+                    <div class="state"></div>
+                  </div>
+                  <div class="meta-row">
+                    <div class="meta">2 步</div>
+                    <div class="meta">每天</div>
+                    <div class="meta">启用中</div>
+                  </div>
+                </div>
+
+                <div class="task-card">
+                  <div class="task-top">
+                    <div>
+                      <div class="task-name">盒马签到</div>
+                      <div class="task-sub">工作日 10:00 自动打开</div>
+                    </div>
+                    <div class="state"></div>
+                  </div>
+                  <div class="meta-row">
+                    <div class="meta">3 步</div>
+                    <div class="meta">工作日</div>
+                    <div class="meta">启用中</div>
+                  </div>
+                </div>
+
+                <div class="mini-actions" style="margin-top: 8px;">
+                  <div class="mini primary">+ 添加任务</div>
+                  <div class="mini secondary">管理任务</div>
+                </div>
+              </div>
+
+              <div class="record-card">
+                <div class="section-title"><h3>最近执行记录</h3><span class="link-lite">查看全部</span></div>
+                <div class="log-card">
+                  <div>
+                    <div class="log-title">支付宝签到完成</div>
+                    <div class="log-time">今天 07:51</div>
+                  </div>
+                  <div class="log-time">成功</div>
+                </div>
+                <div class="log-card">
+                  <div>
+                    <div class="log-title">盒马签到完成</div>
+                    <div class="log-time">昨天 10:01</div>
+                  </div>
+                  <div class="log-time">成功</div>
+                </div>
+                <div class="log-card">
+                  <div>
+                    <div class="log-title">淘宝农场打开失败</div>
+                    <div class="log-time">昨天 20:30</div>
+                  </div>
+                  <div class="log-time">失败</div>
+                </div>
+              </div>
+
+              <div class="tabs" style="margin-top: 16px;">
+                <div class="tab active" style="background:#121212;color:#fff;">任务</div>
+                <div class="tab" style="background:#f4efe5;color:#6d6354;">记录</div>
+                <div class="tab" style="background:#f4efe5;color:#6d6354;">设置</div>
+              </div>
+              <div class="homebar"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
